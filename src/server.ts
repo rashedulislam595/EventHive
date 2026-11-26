@@ -1,9 +1,9 @@
 import app from "./app";
-import { connectToDatabase } from "./config/db";
+import { initDB } from "./config/db";
 import config from "./config/env";
 
 const main = () => {
-    connectToDatabase();
+    initDB();
     app.listen(Number(config.port), () => {
         console.log(`Example app listening on port ${config.port}`)
     })
