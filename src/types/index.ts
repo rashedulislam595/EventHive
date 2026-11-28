@@ -6,3 +6,5 @@ export type TResponse <T>= {
     data?: T;
     errors?: any;
 }
+
+export type Role = "organizer" | "attendee";
