@@ -8,6 +8,6 @@ import { createEventSchema } from "./event.validation";
 const router = Router();
 
 router.post('/',auth(USER_ROLE.organizer),validate(createEventSchema), eventController.createEvent)
-
+router.get('/',eventController.getAllEvent)
 
 export const eventRoute = router;

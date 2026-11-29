@@ -12,6 +12,18 @@ const createEvent = async (req:Request, res:Response)=>{
     })
 }
 
+const getAllEvent = async(req:Request, res:Response)=>{
+    const search = req.query.search as string | undefined;
+    const result = await eventService.getAllEvent(search?.trim());
+    sendResponse(res,{
+        statusCode:200,
+        success:true,
+        message:"Events retrieved successfully",
+        data:result
+    })
+}
+
 export const eventController ={
     createEvent,
+    getAllEvent
 }
