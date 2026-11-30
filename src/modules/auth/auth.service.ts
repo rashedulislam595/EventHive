@@ -43,7 +43,6 @@ const login = async(payload:ILoginUser)=>{
         const token = jwt.sign(jwtPayload,config.jwt_secret_key,{
             expiresIn:config.jwt_expires_in 
         })
-        console.log(typeof user.rows[0].id)
 
         const userPayload = {
             id:user.rows[0].id,

@@ -48,9 +48,45 @@ const getUserBookingsIntoDB = async(attendeeId: number)=>{
     return result.rows;
 };
 
+const getBookingIdIntoDB = async(id:number)=>{
+    const result = await pool.query(`
+        SELECT 
+        b.*,
+        e.date AS event_date
+        
+        FROM bookings AS b
+        JOIN events AS e ON b.event_id = e.id
+        WHERE b.id = $1
+        `,[id]);
+    return result.rows[0];
+}
+
+const cancelBookingIntoDB = async(id:number)=>{
+    const result = await pool.query(`
+        UPDATE bookings 
+        SET status = 'cancelled',
+        updated_at = NOW()
+        WHERE id = $1 RETURNING *
+        `,[id]);
+    return result.rows[0];
+};
+
+const restoreAvailableSeatsIntoDB = async(eventId: number, ticketsBooked: number)=>{
+    const result = await pool.query(`
+        UPDATE events
+        SET available_seats = available_seats + $1,
+        updated_at = NOW()
+        WHERE id = $2 RETURNING *
+        `,[ticketsBooked,eventId]);
+    return result.rows[0];
+}
+
 export const bookingRepository ={
     getEventById,
     updateAvailableSeats,
     createBooking,
-    getUserBookingsIntoDB
+    getUserBookingsIntoDB,
+    getBookingIdIntoDB,
+    cancelBookingIntoDB,
+    restoreAvailableSeatsIntoDB
 }
