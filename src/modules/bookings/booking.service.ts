@@ -44,6 +44,27 @@ const bookEvent = async(attendeeId:number, payload:IBooking)=>{
     return booking;
 }
 
+const getUserBookings = async(attendeeId: number)=>{
+    const bookings = await bookingRepository.getUserBookingsIntoDB(attendeeId);
+
+    const result = bookings.map((booking)=>({
+        id: booking.id,
+        event:{
+            id: booking.event_id,
+            title: booking.title,
+            date: booking.date,
+            location: booking.location
+        },
+        tickets_booked: booking.tickets_booked,
+        total_price: booking.total_price,
+        status: booking.status,
+        created_at: booking.created_at
+    }));
+
+    return result;
+};
+
 export const bookingService ={
     bookEvent,
+    getUserBookings,
 }

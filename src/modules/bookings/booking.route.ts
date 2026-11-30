@@ -7,6 +7,7 @@ import { createBookingSchema } from "./booking.validation";
 
 const router = Router();
 
-router.post('/',auth(USER_ROLE.attendee, USER_ROLE.organizer),validate(createBookingSchema),bookingController.bookEvent)
+router.post('/',auth(USER_ROLE.attendee, USER_ROLE.organizer),validate(createBookingSchema),bookingController.bookEvent);
+router.get('/',auth(),bookingController.getUserBookings);
 
 export const bookingRoute = router;

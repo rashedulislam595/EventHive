@@ -18,6 +18,22 @@ const bookEvent = async(req:Request, res:Response)=>{
     })
 }
 
+const getUserBookings = async(req:Request, res:Response)=>{
+    if(!req.user){
+        throw new AppError(401,"Unauthorized access");
+    };
+    
+    const result = await bookingService.getUserBookings(req.user.id);
+
+    sendResponse(res,{
+        statusCode:200,
+        success:true,
+        message:"Bookings retrieved successfully",
+        data:result
+    })
+}
+
 export const bookingController = {
     bookEvent,
+    getUserBookings,
 }

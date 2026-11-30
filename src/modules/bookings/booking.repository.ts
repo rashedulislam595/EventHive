@@ -27,8 +27,30 @@ const createBooking =async(payload:ICreateBooking)=>{
     return result.rows[0]
 }
 
+const getUserBookingsIntoDB = async(attendeeId: number)=>{
+    const result = await pool.query(`
+        SELECT 
+        b.id,
+        e.id AS event_id,
+        e.title,
+        e.date,
+        e.location,
+        b.tickets_booked,
+        b.total_price,
+        b.status,
+        b.created_at
+        FROM bookings AS b
+        JOIN events AS e ON b.event_id = e.id
+        WHERE b.attendee_id = $1
+        ORDER BY b.created_at DESC
+        `,[attendeeId]);
+
+    return result.rows;
+};
+
 export const bookingRepository ={
     getEventById,
     updateAvailableSeats,
-    createBooking
+    createBooking,
+    getUserBookingsIntoDB
 }
