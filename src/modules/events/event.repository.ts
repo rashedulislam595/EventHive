@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import type { ICreateEvent } from "./event.interface";
+import type { ICreateEvent, IUpdateEvent } from "./event.interface";
 
 const createEventIntoDB = async (payload: ICreateEvent, organizerId: number) => {
 
@@ -51,8 +51,51 @@ const getSingleEventIntoDB = async (id: number) => {
     return event;
 }
 
+const getEventByIdIntoDB = async(id:number)=>{
+    const result = await pool.query(`
+        SELECT * FROM events WHERE id=$1
+        `,[id]);
+    return result.rows[0]
+}
+
+const getSoldTicketsIntoDB = async(eventId: number)=>{
+    const result = await pool.query(`
+        SELECT COALESCE(SUM(tickets_booked),0) AS sold 
+        FROM bookings 
+        WHERE event_id = $1 AND status = 'confirmed'
+        `,[eventId]);
+    return Number(result.rows[0].sold)
+}
+
+const updateEventIntoDB = async(id: number, payload: IUpdateEvent, availableSeats?:number)=>{
+    const fields = {...payload};
+    
+    if(availableSeats !== undefined){
+        Object.assign(fields,{
+            available_seats : availableSeats
+        });
+    };
+
+    const entries = Object.entries(fields);
+    const values = entries.map(([_,value])=>value);
+
+    const setQuery = entries.map(([key],index)=>`${key} = $${index + 1}`).join(", ");
+
+    values.push(id);
+
+    const result = await pool.query(`
+        UPDATE events 
+        SET ${setQuery}, updated_at = NOW()
+        WHERE id=$${values.length} RETURNING *
+        `,values);
+    return result.rows[0];
+};
+
 export const eventRepository = {
     createEventIntoDB,
     getAllEventIntoDB,
-    getSingleEventIntoDB
+    getSingleEventIntoDB,
+    getEventByIdIntoDB,
+    getSoldTicketsIntoDB,
+    updateEventIntoDB
 }

@@ -1,5 +1,5 @@
 import AppError from "../../utils/AppError";
-import type { ICreateEvent } from "./event.interface";
+import type { ICreateEvent, IUpdateEvent } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async (payload: ICreateEvent, organizerId: number) => {
@@ -27,8 +27,39 @@ const getSingleEvent = async(id:number)=>{
 
 }
 
+const updateEvent = async(id: number, organizerId : number, payload: IUpdateEvent)=>{
+    const event = await eventRepository.getEventByIdIntoDB(id);
+
+    if(!event){
+        throw new AppError(404, "Event not found");
+    }
+
+    // check ownership
+    if(event.organizer_id !== organizerId){
+        throw new AppError(403, "You are not allowed to update this event")
+    }
+
+    let availableSeats : number | undefined;
+
+    // adjust seats only if total_seats is provided
+    if(payload.total_seats !== undefined){
+        const soldTickets = await eventRepository.getSoldTicketsIntoDB(id);
+
+        availableSeats = payload.total_seats - soldTickets;
+
+        if(availableSeats <0){
+            throw new AppError(400,"Total seats cannot be less than tickets already sold");
+        }
+    }
+
+    const updateEvent = await eventRepository.updateEventIntoDB(id,payload,availableSeats);
+
+    return updateEvent;
+};
+
 export const eventService = {
     createEvent,
     getAllEvent,
-    getSingleEvent
+    getSingleEvent,
+    updateEvent
 } 
