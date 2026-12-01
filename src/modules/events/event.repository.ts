@@ -91,11 +91,29 @@ const updateEventIntoDB = async(id: number, payload: IUpdateEvent, availableSeat
     return result.rows[0];
 };
 
+const getConfirmedBookingsIntoDB = async(eventId: number)=>{
+    const result = await pool.query(`
+        SELECT id
+        FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+        `,[eventId]);
+    return result.rows;
+}
+
+const deleteEventIntoDB = async(id: number)=>{
+    const result = await pool.query(`
+        DELETE FROM events WHERE id = $1 RETURNING *
+        `,[id]);
+    return result.rows[0];
+}
+
 export const eventRepository = {
     createEventIntoDB,
     getAllEventIntoDB,
     getSingleEventIntoDB,
     getEventByIdIntoDB,
     getSoldTicketsIntoDB,
-    updateEventIntoDB
+    updateEventIntoDB,
+    getConfirmedBookingsIntoDB,
+    deleteEventIntoDB
 }
